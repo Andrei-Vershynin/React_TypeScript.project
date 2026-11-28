@@ -1,27 +1,32 @@
-import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import { config } from "./config";
-import type { Container } from "./container";
+import express from "express";
+import type { Router } from "express";
+import type { Config } from "./config";
+import { createContainer } from "./container";
+import { ROUTES } from "./shared/constants/routers";
 
-const ROUTES = {
-  auth: { base: "/auth" },
-  posts: "/posts",
-  categories: "/categories",
-} as const;
+export function createApp(config: Config) {
+	const { routers } = createContainer(config) as ReturnType<typeof createContainer> & {
+		routers: {
+			productRouter: Router;
+			categoryRouter: Router;
+			authRouter: Router;
+		};
+	};
+	const app = express();
+	app.use(
+		cors({
+			origin: "http://localhost:5173",
+			credentials: true,
+		}),
+	);
+	app.use(cookieParser());
+	app.use(express.json());
 
-export function createApp(container: Container) {
-  const app = express();
-  app.use(cors({ origin: config.clientOrigin, credentials: true }));
-  app.use(express.json());
-  app.use(cookieParser());
+	app.use(ROUTES.PRODUCTS, routers.productRouter);
+	app.use(ROUTES.CATEGORIES, routers.categoryRouter);
+	app.use(ROUTES.AUTH, routers.authRouter);
 
-  app.use(ROUTES.auth.base, createAuthRouter(container));
-  app.use(ROUTES.posts, createAuthRouter(container));
-  app.use(ROUTES.categories, createAuthRouter(container));
-  return app;
-}
-
-function createAuthRouter(_container: { db: any; authHandler: void; requireAuth: void; }): import("express-serve-static-core").RequestHandler<import("express-serve-static-core").ParamsDictionary, any, any, import("qs").ParsedQs, Record<string, any>> {
-    throw new Error("Function not implemented.");
+	return app;
 }

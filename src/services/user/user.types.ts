@@ -20,6 +20,8 @@ interface RefreshTokenHasher {
 }
 
 export interface UserService {
+    accessToken(accessToken: string, accessToken1: any, arg2: { httpOnly: true; sameSite: "lax"; maxAge: number; path: string }): unknown
+    refreshToken(refreshToken: string, refreshToken1: any, arg2: { httpOnly: true; sameSite: "lax"; maxAge: number; path: string }): unknown
     register(input: { email: string; password: string }): Promise<{ id: number; email: string }>
     login(input: { email: string; password: string }): Promise<{
         user: { id: number; email: string }
@@ -41,6 +43,12 @@ export function createAuthService(
     
 ): UserService{
     return {
+        accessToken(_accessToken: string, _response: any, _options: { httpOnly: true; sameSite: "lax"; maxAge: number; path: string }): unknown {
+            return undefined
+        },
+        refreshToken(_refreshToken: string, _response: any, _options: { httpOnly: true; sameSite: "lax"; maxAge: number; path: string }): unknown {
+            return undefined
+        },
         async register(input: { email: any; password: any }){
             const { email, password } = input
             const passwordHash = await passwordHasher.hash(password)
