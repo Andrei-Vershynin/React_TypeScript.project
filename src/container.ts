@@ -1,4 +1,3 @@
-import { config } from "./config";
 import { createDb } from "./infra/db";
 import { createPasswordHasher } from "./infra/passwordHasher";
 import { createJwt } from "./infra/jwt";
@@ -6,7 +5,7 @@ import { createUserRepository, type UserRepository } from "./repositories/user";
 import type { JwtPayload } from "jsonwebtoken";
 import type { UserService } from "./services/user/user.types";
 
-export function createContainer() {
+export function createContainer(config: { readonly port: number; readonly databaseUrl: string; readonly clientOrigin: string; readonly isProduction: boolean; readonly jwt: { readonly accessSecret: string; readonly refreshSecret: string; readonly accessTtlSeconds: number; readonly refreshTtlSeconds: number; }; }) {
   const db = createDb(config);
   const passwordHasher = createPasswordHasher();
   const jwt = createJwt(config);

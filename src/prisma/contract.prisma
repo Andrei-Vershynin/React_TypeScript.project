@@ -1,31 +1,30 @@
 // use prisma-8
 
-model Post {
-  id        String   @id @default(uuid())
-  title     String
-  content   String
-  category  String
-  createdAt DateTime @default(now())
+model Product {
+  id        Int          @id @default(autoincrement())
+  name      String       @unique
+  price     Int
+  image     String       @default("")
+  categoryId Int
+  category Category @relation(fields: [categoryId], references: [id])
+}
 
-  authorId  Int
-  author    User     @relation(fields: [authorId], references: [id])
+model Category {
+  id Int @id @default(autoincrement())
+  name String @unique
 }
 
 model User {
-  id       Int    @id @default(autoincrement())
-  email    String @unique
-  password String
-  posts    Post[]
+  id     Int          @id @default(autoincrement())
+  email  String @unique
+  hashPassword  String
 }
 
 model RefreshSession {
-  id        String   @id @default(uuid())
-  userId    String
-  tokenHash String   @unique
-  expiresAt DateTime
+  id     Int          @id @default(autoincrement())
+  userId  Int   
+  tokenHash String @unique
+  expiresAt DateTime 
   createdAt DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade )
 }
